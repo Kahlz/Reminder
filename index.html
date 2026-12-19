@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengingat Tugas & Ujian</title>
+<style>
+:root{--bg:#0f1220;--card:#1a1f35;--card2:#222845;--acc:#7c6cff;--ok:#41d99d;--warn:#ffb84d;--danger:#ff6b6b;--text:#e8eaf6;--mut:#9aa0c0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:16px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:1.4rem;margin-bottom:4px}
+.sub{color:var(--mut);font-size:.85rem;margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{flex:1;min-width:100px;padding:10px;border:none;border-radius:10px;background:var(--card);color:var(--mut);cursor:pointer;font-size:.9rem}
+.tab.active{background:var(--acc);color:#fff}
+.form{background:var(--card);border-radius:14px;padding:14px;margin-bottom:16px}
+.form input,.form select{width:100%;padding:10px;border-radius:9px;border:1px solid #2c3355;background:var(--card2);color:var(--text);margin-bottom:10px;font-size:.95rem}
+.form input:focus{outline:none;border-color:var(--acc)}
+.btn{width:100%;padding:11px;border:none;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;font-size:.95rem}
+.btn:active{transform:scale(.98)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border-radius:14px;padding:14px;border-left:4px solid var(--acc);animation:in .2s ease}
+.item.done{opacity:.55;border-left-color:var(--ok)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.item .nama{font-weight:600;font-size:1rem}
+.item .type{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.item .meta{margin-top:6px;font-size:.85rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:10px}
+.badge{padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600}
+.b-ok{background:rgba(65,217,157,.15);color:var(--ok)}
+.b-warn{background:rgba(255,184,77,.15);color:var(--warn)}
+.b-danger{background:rgba(255,107,107,.15);color:var(--danger)}
+.item .acts{display:flex;gap:6px;margin-top:10px}
+.item .acts button{flex:1;padding:7px;border-radius:8px;border:none;cursor:pointer;font-size:.8rem;font-weight:600}
+.b-done{background:var(--card2);color:var(--ok)}
+.b-del{background:var(--card2);color:var(--danger)}
+.empty{text-align:center;color:var(--mut);padding:40px 10px;font-size:.9rem}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Pengingat Tugas & Ujian</h1>
+<p class="sub">Input nama mata kuliah, tanggal &amp; keterangan. Aplikasi memberi tahu status: sudah lewat, hari ini, besok, atau dalam beberapa hari.</p>
+
+<div class="tabs">
+<button class="tab active" data-t="all">Semua</button>
+<button class="tab" data-t="tugas">Tugas</button>
+<button class="tab" data-t="ujian">Ujian</button>
+<button class="tab" data-t="praktek">Praktikum</button>
+</div>
+
+<form class="form" id="form">
+<input type="text" id="mk" placeholder="Nama mata kuliah" required>
+<div style="display:flex;gap:8px">
+<select id="type">
+<option value="tugas">Tugas</option>
+<option value="ujian">Ujian</option>
+<option value="praktek">Praktikum</option>
+</select>
+<input type="date" id="tanggal" required>
+</div>
+<input type="text" id="ket" placeholder="Catatan (opsional)" maxlength="120">
+<button class="btn" type="submit">Tambah</button>
+</form>
+
+<div class="list" id="list"></div>
+</div>
+
+<script>
+const KEY='tugas-reminder-v1';
+let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+let filter='all';
+const list=document.getElementById('list');
+const form=document.getElementById('form');
+
+function save(){localStorage.setItem(KEY,JSON.stringify(items));}
+function diffDays(d){const a=new Date();a.setHours(0,0,0,0);const b=new Date(d);b.setHours(0,0,0,0);return Math.round((b-a)/864e5);}
+
+form.addEventListener('submit',e=>{
+e.preventDefault();
+const mk=document.getElementById('mk').value.trim();
+const type=document.getElementById('type').value;
+const tanggal=document.getElementById('tanggal').value;
+const ket=document.getElementById('ket').value.trim();
+if(!mk||!tanggal)return;
+items.push({id:Date.now(),mk,type,tanggal,ket,done:false});
+save();render();
+form.reset();
+});
+
+document.querySelectorAll('.tab').forEach(t=>{
+t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');filter=t.dataset.t;render();};
+});
+
+function statusOf(d){
+const n=diffDays(d);
+if(d<new Date().toISOString().slice(0,10)&&n<0)return{x:1,l:'Lewat',c:'b-danger'};
+if(n===0)return{x:0,l:'Hari ini',c:'b-warn'};
+if(n===1)return{x:0,l:'Besok',c:'b-warn'};
+if(n<=7)return{x:0,l:n+' hari lagi',c:'b-ok'};
+return{x:0,l:'dalam '+n+' hari',c:'b-ok'};
+}
+
+function render(){
+const show=items.filter(i=>filter==='all'||i.type===filter);
+if(!show.length){list.innerHTML='<div class="empty">Belum ada data. Tambahkan lewat form di atas.</div>';return;}
+list.innerHTML=show.map(i=>{
+const s=statusOf(i.tanggal);
+return `<div class="item ${i.done?'done':''}">
+<div class="top">
+<div><div class="nama">${esc(i.mk)}</div><div class="type">${i.type}</div></div>
+<span class="badge ${i.done?'b-ok':s.c}">${i.done?'Selesai':s.l}</span>
+</div>
+${i.ket?`<div class="meta">📝 ${esc(i.ket)}</div>`:''}
+<div class="meta">📅 ${new Date(i.tanggal+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</div>
+<div class="acts">
+<button class="b-done" data-a="toggle" data-id="${i.id}">${i.done?'Batal':'Selesai'}</button>
+<button class="b-del" data-a="del" data-id="${i.id}">Hapus</button>
+</div>
+</div>`;
+}).join('');
+}
+
+list.addEventListener('click',e=>{
+const b=e.target.closest('button[data-id]');if(!b)return;
+const id=+b.dataset.id;
+if(b.dataset.a==='del'){items=items.filter(i=>i.id!==id);}
+else{const it=items.find(i=>i.id===id);if(it)it.done=!it.done;}
+save();render();
+});
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+render();
+</script>
+</body>
+</html>
