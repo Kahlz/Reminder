@@ -22,3 +22,18 @@ Buka `index.html` langsung di browser, atau deploy ke GitHub Pages.
 ## Deploy (GitHub Pages)
 
 CI di `.github/workflows/pages.yml` — deploy otomatis saat push ke `main`.
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+  A[index.html] --> B[localStorage<br>key: tugas-reminder]
+  B --> C[render status<br>sekarang / besok / lewat]
+  D[.github/workflows/pages.yml] --> E[GitHub Pages<br>actions/deploy-pages]
+  A --> E
+```
+
+- `index.html` — satu-satunya asset; berisi markup + CSS + JS.
+- Data disimpan di `localStorage` (client-side, per browser).
+- Status (`sekarang` / `besok` / `lewat`) dihitung di JS saat render, tidak disimpan.
+- GitHub Pages via Actions deploy `index.html` setelah push.
