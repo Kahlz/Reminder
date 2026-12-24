@@ -1,11 +1,11 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace 'com.kc.tugas'
+    namespace 'com.kc.reminder'
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.kc.tugas"
+        applicationId "com.kc.reminder"
         minSdk 24
         targetSdk 35
         versionCode 1

@@ -1,39 +1,38 @@
-# TugasReminder
+# Reminder
 
-Aplikasi web statis untuk mencatat tugas perkuliahan (tugas / ujian / praktikum) beserta tanggalnya. Aplikasi menampilkan status tiap item: **besok** jika jatuh tempo besok, **lewat** jika sudah lewat tanggalnya.
+<p align="center">
+  <img src="app_icon.png" width="120" alt="Reminder app icon">
+</p>
 
-## Fitur
+Task and exam reminder app for Android. Single `index.html` wrapped in a WebView, `localStorage`, pure black OLED theme.
 
-- Input: nama mata kuliah + jenis (Tugas / Ujian / Praktikum) + tanggal
-- Status otomatis: `sekarang` (hari ini), `besok`, `lewat`
-- Simpan di `localStorage` browser — tidak ada server / build step
-- Responsive, dark mode
+## Features
 
-## Teknologi
+- Add reminders: subject name + type (Task / Exam / Practical) + date + optional notes
+- Filter tabs: All, Task, Exam, Practical
+- Automatic status badges: `Overdue`, `Today`, `Tomorrow`, `N days left`
+- Stored in `localStorage`
 
-- Vanilla HTML / CSS / JavaScript (single `index.html`)
-- localStorage
-- No framework, no build step
+## Run
 
-## Jalankan
+Install the debug APK:
 
-Buka `index.html` langsung di browser, atau deploy ke GitHub Pages.
+`app/build/outputs/apk/debug/app-debug.apk`
 
-## Deploy (GitHub Pages)
+## Build
 
-CI di `.github/workflows/pages.yml` — deploy otomatis saat push ke `main`.
+Requires Android SDK and JDK (Android Studio JBR works). Set `JAVA_HOME` and run:
 
-## Arsitektur
-
-```mermaid
-flowchart LR
-  A[index.html] --> B[localStorage<br>key: tugas-reminder]
-  B --> C[render status<br>sekarang / besok / lewat]
-  D[.github/workflows/pages.yml] --> E[GitHub Pages<br>actions/deploy-pages]
-  A --> E
+```
+gradle :app:assembleDebug
 ```
 
-- `index.html` — satu-satunya asset; berisi markup + CSS + JS.
-- Data disimpan di `localStorage` (client-side, per browser).
-- Status (`sekarang` / `besok` / `lewat`) dihitung di JS saat render, tidak disimpan.
-- GitHub Pages via Actions deploy `index.html` setelah push.
+Set `sdk.dir` in `local.properties` with forward slashes:
+
+```
+sdk.dir=C:/Users/YOURNAME/AppData/Local/Android/Sdk
+```
+
+## Web
+
+Open `index.html` in a browser to use it without the APK.

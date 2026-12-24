@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pengingat Tugas & Ujian</title>
+<title>Reminder</title>
 <style>
-:root{--bg:#0f1220;--card:#1a1f35;--card2:#222845;--acc:#7c6cff;--ok:#41d99d;--warn:#ffb84d;--danger:#ff6b6b;--text:#e8eaf6;--mut:#9aa0c0}
+:root{--bg:#000000;--card:#111118;--card2:#1b1b26;--acc:#7c6cff;--ok:#41d99d;--warn:#ffb84d;--danger:#ff6b6b;--text:#e8eaf6;--mut:#8e94b2}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:16px}
 .wrap{max-width:640px;margin:0 auto}
@@ -15,7 +15,7 @@ h1{font-size:1.4rem;margin-bottom:4px}
 .tab{flex:1;min-width:100px;padding:10px;border:none;border-radius:10px;background:var(--card);color:var(--mut);cursor:pointer;font-size:.9rem}
 .tab.active{background:var(--acc);color:#fff}
 .form{background:var(--card);border-radius:14px;padding:14px;margin-bottom:16px}
-.form input,.form select{width:100%;padding:10px;border-radius:9px;border:1px solid #2c3355;background:var(--card2);color:var(--text);margin-bottom:10px;font-size:.95rem}
+.form input,.form select{width:100%;padding:10px;border-radius:9px;border:1px solid #262636;background:var(--card2);color:var(--text);margin-bottom:10px;font-size:.95rem}
 .form input:focus{outline:none;border-color:var(--acc)}
 .btn{width:100%;padding:11px;border:none;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;font-size:.95rem}
 .btn:active{transform:scale(.98)}
@@ -24,7 +24,7 @@ h1{font-size:1.4rem;margin-bottom:4px}
 .item.done{opacity:.55;border-left-color:var(--ok)}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
 .item .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.item .nama{font-weight:600;font-size:1rem}
+.item .name{font-weight:600;font-size:1rem}
 .item .type{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
 .item .meta{margin-top:6px;font-size:.85rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:10px}
 .badge{padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600}
@@ -36,56 +36,63 @@ h1{font-size:1.4rem;margin-bottom:4px}
 .b-done{background:var(--card2);color:var(--ok)}
 .b-del{background:var(--card2);color:var(--danger)}
 .empty{text-align:center;color:var(--mut);padding:40px 10px;font-size:.9rem}
-.hidden{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Pengingat Tugas & Ujian</h1>
-<p class="sub">Input nama mata kuliah, tanggal &amp; keterangan. Aplikasi memberi tahu status: sudah lewat, hari ini, besok, atau dalam beberapa hari.</p>
+<h1>Reminder</h1>
+<p class="sub">Enter subject name, date &amp; note. Status updates automatically: overdue, today, tomorrow, or days remaining.</p>
 
 <div class="tabs">
-<button class="tab active" data-t="all">Semua</button>
-<button class="tab" data-t="tugas">Tugas</button>
-<button class="tab" data-t="ujian">Ujian</button>
-<button class="tab" data-t="praktek">Praktikum</button>
+<button class="tab active" data-t="all">All</button>
+<button class="tab" data-t="task">Task</button>
+<button class="tab" data-t="exam">Exam</button>
+<button class="tab" data-t="practical">Practical</button>
 </div>
 
 <form class="form" id="form">
-<input type="text" id="mk" placeholder="Nama mata kuliah" required>
+<input type="text" id="subject" placeholder="Subject name" required>
 <div style="display:flex;gap:8px">
 <select id="type">
-<option value="tugas">Tugas</option>
-<option value="ujian">Ujian</option>
-<option value="praktek">Praktikum</option>
+<option value="task">Task</option>
+<option value="exam">Exam</option>
+<option value="practical">Practical</option>
 </select>
-<input type="date" id="tanggal" required>
+<input type="date" id="date" required>
 </div>
-<input type="text" id="ket" placeholder="Catatan (opsional)" maxlength="120">
-<button class="btn" type="submit">Tambah</button>
+<input type="text" id="note" placeholder="Notes (optional)" maxlength="120">
+<button class="btn" type="submit">Add</button>
 </form>
 
 <div class="list" id="list"></div>
 </div>
 
 <script>
-const KEY='tugas-reminder-v1';
-let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+const KEY='reminder-v1';
+const LEGACY_MAP={tugas:'task',ujian:'exam',praktek:'practical'};
+let items=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tugas-reminder-v1')||'[]').map(i=>({
+  id:i.id,
+  subject:i.subject||i.mk||'',
+  type:LEGACY_MAP[i.type]||i.type||'task',
+  date:i.date||i.tanggal||'',
+  note:i.note||i.ket||'',
+  done:!!i.done
+}));
 let filter='all';
 const list=document.getElementById('list');
 const form=document.getElementById('form');
 
 function save(){localStorage.setItem(KEY,JSON.stringify(items));}
-function diffDays(d){const a=new Date();a.setHours(0,0,0,0);const b=new Date(d);b.setHours(0,0,0,0);return Math.round((b-a)/864e5);}
+function diffDays(d){const a=new Date();a.setHours(0,0,0,0);const b=new Date(d+'T00:00');b.setHours(0,0,0,0);return Math.round((b-a)/864e5);}
 
 form.addEventListener('submit',e=>{
 e.preventDefault();
-const mk=document.getElementById('mk').value.trim();
+const subject=document.getElementById('subject').value.trim();
 const type=document.getElementById('type').value;
-const tanggal=document.getElementById('tanggal').value;
-const ket=document.getElementById('ket').value.trim();
-if(!mk||!tanggal)return;
-items.push({id:Date.now(),mk,type,tanggal,ket,done:false});
+const date=document.getElementById('date').value;
+const note=document.getElementById('note').value.trim();
+if(!subject||!date)return;
+items.push({id:Date.now(),subject,type,date,note,done:false});
 save();render();
 form.reset();
 });
@@ -96,28 +103,28 @@ t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('
 
 function statusOf(d){
 const n=diffDays(d);
-if(d<new Date().toISOString().slice(0,10)&&n<0)return{x:1,l:'Lewat',c:'b-danger'};
-if(n===0)return{x:0,l:'Hari ini',c:'b-warn'};
-if(n===1)return{x:0,l:'Besok',c:'b-warn'};
-if(n<=7)return{x:0,l:n+' hari lagi',c:'b-ok'};
-return{x:0,l:'dalam '+n+' hari',c:'b-ok'};
+if(n<0)return{l:'Overdue',c:'b-danger'};
+if(n===0)return{l:'Today',c:'b-warn'};
+if(n===1)return{l:'Tomorrow',c:'b-warn'};
+if(n<=7)return{l:n+' days left',c:'b-ok'};
+return{l:'in '+n+' days',c:'b-ok'};
 }
 
 function render(){
 const show=items.filter(i=>filter==='all'||i.type===filter);
-if(!show.length){list.innerHTML='<div class="empty">Belum ada data. Tambahkan lewat form di atas.</div>';return;}
+if(!show.length){list.innerHTML='<div class="empty">No reminders yet. Add one above.</div>';return;}
 list.innerHTML=show.map(i=>{
-const s=statusOf(i.tanggal);
+const s=statusOf(i.date);
 return `<div class="item ${i.done?'done':''}">
 <div class="top">
-<div><div class="nama">${esc(i.mk)}</div><div class="type">${i.type}</div></div>
-<span class="badge ${i.done?'b-ok':s.c}">${i.done?'Selesai':s.l}</span>
+<div><div class="name">${esc(i.subject)}</div><div class="type">${esc(i.type)}</div></div>
+<span class="badge ${i.done?'b-ok':s.c}">${i.done?'Done':s.l}</span>
 </div>
-${i.ket?`<div class="meta">📝 ${esc(i.ket)}</div>`:''}
-<div class="meta">📅 ${new Date(i.tanggal+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</div>
+${i.note?`<div class="meta">📝 ${esc(i.note)}</div>`:''}
+<div class="meta">📅 ${new Date(i.date+'T00:00').toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'})}</div>
 <div class="acts">
-<button class="b-done" data-a="toggle" data-id="${i.id}">${i.done?'Batal':'Selesai'}</button>
-<button class="b-del" data-a="del" data-id="${i.id}">Hapus</button>
+<button class="b-done" data-a="toggle" data-id="${i.id}">${i.done?'Undo':'Done'}</button>
+<button class="b-del" data-a="del" data-id="${i.id}">Delete</button>
 </div>
 </div>`;
 }).join('');

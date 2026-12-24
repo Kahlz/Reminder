@@ -1,4 +1,4 @@
-package com.kc.tugas;
+package com.kc.reminder;
 
 import android.app.Activity;
 import android.os.Bundle;
