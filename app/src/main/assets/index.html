@@ -41,7 +41,7 @@ h1{font-size:1.4rem;margin-bottom:4px}
 <body>
 <div class="wrap">
 <h1>Reminder</h1>
-<p class="sub">Enter subject name, date &amp; note. Status updates automatically: overdue, today, tomorrow, or days remaining.</p>
+<p class="sub">Enter subject name, date, time &amp; note. Exact notification alarm scheduled.</p>
 
 <div class="tabs">
 <button class="tab active" data-t="all">All</button>
@@ -53,15 +53,16 @@ h1{font-size:1.4rem;margin-bottom:4px}
 <form class="form" id="form">
 <input type="text" id="subject" placeholder="Subject name" required>
 <div style="display:flex;gap:8px">
-<select id="type">
+<select id="type" style="flex:1">
 <option value="task">Task</option>
 <option value="exam">Exam</option>
 <option value="practical">Practical</option>
 </select>
-<input type="date" id="date" required>
+<input type="date" id="date" style="flex:1" required>
+<input type="time" id="time" style="flex:1" value="09:00" required>
 </div>
 <input type="text" id="note" placeholder="Notes (optional)" maxlength="120">
-<button class="btn" type="submit">Add</button>
+<button class="btn" type="submit">Add Reminder</button>
 </form>
 
 <div class="list" id="list"></div>
@@ -75,6 +76,7 @@ let items=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tugas-remi
   subject:i.subject||i.mk||'',
   type:LEGACY_MAP[i.type]||i.type||'task',
   date:i.date||i.tanggal||'',
+  time:i.time||'09:00',
   note:i.note||i.ket||'',
   done:!!i.done
 }));
@@ -90,12 +92,17 @@ e.preventDefault();
 const subject=document.getElementById('subject').value.trim();
 const type=document.getElementById('type').value;
 const date=document.getElementById('date').value;
+const time=document.getElementById('time').value||'09:00';
 const note=document.getElementById('note').value.trim();
 if(!subject||!date)return;
-items.push({id:Date.now(),subject,type,date,note,done:false});
+items.push({id:Date.now(),subject,type,date,time,note,done:false});
 save();render();
-if(typeof AndroidApp!=='undefined') AndroidApp.scheduleNotification(subject, 'Due: '+date, new Date(date+'T09:00:00').getTime());
+const targetTime=new Date(date+'T'+time+':00').getTime();
+if(typeof AndroidApp!=='undefined') {
+  AndroidApp.scheduleNotification(subject, 'Reminder: '+subject+' at '+time, targetTime);
+}
 form.reset();
+document.getElementById('time').value='09:00';
 });
 
 document.querySelectorAll('.tab').forEach(t=>{
@@ -122,7 +129,7 @@ return `<div class="item ${i.done?'done':''}">
 <span class="badge ${i.done?'b-ok':s.c}">${i.done?'Done':s.l}</span>
 </div>
 ${i.note?`<div class="meta">📝 ${esc(i.note)}</div>`:''}
-<div class="meta">📅 ${new Date(i.date+'T00:00').toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'})}</div>
+<div class="meta">📅 ${new Date(i.date+'T00:00').toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'})} ⏰ ${i.time||'09:00'}</div>
 <div class="acts">
 <button class="b-done" data-a="toggle" data-id="${i.id}">${i.done?'Undo':'Done'}</button>
 <button class="b-del" data-a="del" data-id="${i.id}">Delete</button>
