@@ -7,41 +7,45 @@
 <style>
 :root{--bg:#000000;--card:#111118;--card2:#1b1b26;--acc:#7c6cff;--ok:#41d99d;--warn:#ffb84d;--danger:#ff6b6b;--text:#e8eaf6;--mut:#8e94b2}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:16px}
-.wrap{max-width:640px;margin:0 auto}
-h1{font-size:1.4rem;margin-bottom:4px}
-.sub{color:var(--mut);font-size:.85rem;margin-bottom:16px}
-.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.tab{flex:1;min-width:100px;padding:10px;border:none;border-radius:10px;background:var(--card);color:var(--mut);cursor:pointer;font-size:.9rem}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:12px}
+.wrap{max-width:600px;margin:0 auto;padding-bottom:32px}
+h1{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.sub{color:var(--mut);font-size:0.85rem;margin-bottom:14px;line-height:1.4}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px;margin-bottom:14px}
+.tab{padding:8px 12px;border:none;border-radius:10px;background:var(--card);color:var(--mut);cursor:pointer;font-size:0.85rem;font-weight:600;text-align:center;transition:background 0.2s}
 .tab.active{background:var(--acc);color:#fff}
-.form{background:var(--card);border-radius:14px;padding:14px;margin-bottom:16px}
-.form input,.form select{width:100%;padding:10px;border-radius:9px;border:1px solid #262636;background:var(--card2);color:var(--text);margin-bottom:10px;font-size:.95rem}
-.form input:focus{outline:none;border-color:var(--acc)}
-.btn{width:100%;padding:11px;border:none;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;font-size:.95rem}
-.btn:active{transform:scale(.98)}
+.form{background:var(--card);border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+.form input,.form select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #262636;background:var(--card2);color:var(--text);margin-bottom:10px;font-size:0.95rem}
+.form input:focus,.form select:focus{outline:none;border-color:var(--acc)}
+.row{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-bottom:2px}
+@media(max-width:480px){
+  .row{grid-template-columns:1fr;}
+}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;font-size:0.95rem;margin-top:4px}
+.btn:active{transform:scale(0.98)}
 .list{display:flex;flex-direction:column;gap:10px}
-.item{background:var(--card);border-radius:14px;padding:14px;border-left:4px solid var(--acc);animation:in .2s ease}
-.item.done{opacity:.55;border-left-color:var(--ok)}
+.item{background:var(--card);border-radius:14px;padding:14px;border-left:4px solid var(--acc);animation:in 0.2s ease}
+.item.done{opacity:0.5;border-left-color:var(--ok)}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
 .item .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.item .name{font-weight:600;font-size:1rem}
-.item .type{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
-.item .meta{margin-top:6px;font-size:.85rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:10px}
-.badge{padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600}
-.b-ok{background:rgba(65,217,157,.15);color:var(--ok)}
-.b-warn{background:rgba(255,184,77,.15);color:var(--warn)}
-.b-danger{background:rgba(255,107,107,.15);color:var(--danger)}
-.item .acts{display:flex;gap:6px;margin-top:10px}
-.item .acts button{flex:1;padding:7px;border-radius:8px;border:none;cursor:pointer;font-size:.8rem;font-weight:600}
+.item .name{font-weight:600;font-size:1rem;word-break:break-word}
+.item .type{font-size:0.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+.item .meta{margin-top:6px;font-size:0.8rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:10px}
+.badge{padding:2px 8px;border-radius:20px;font-size:0.7rem;font-weight:600;white-space:nowrap}
+.b-ok{background:rgba(65,217,157,0.15);color:var(--ok)}
+.b-warn{background:rgba(255,184,77,0.15);color:var(--warn)}
+.b-danger{background:rgba(255,107,107,0.15);color:var(--danger)}
+.item .acts{display:flex;gap:8px;margin-top:12px}
+.item .acts button{flex:1;padding:8px;border-radius:8px;border:none;cursor:pointer;font-size:0.8rem;font-weight:600}
 .b-done{background:var(--card2);color:var(--ok)}
 .b-del{background:var(--card2);color:var(--danger)}
-.empty{text-align:center;color:var(--mut);padding:40px 10px;font-size:.9rem}
+.empty{text-align:center;color:var(--mut);padding:48px 16px;font-size:0.9rem}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Reminder</h1>
-<p class="sub">Enter subject name, date, time &amp; note. Exact notification alarm scheduled.</p>
+<p class="sub">Organize tasks, exams &amp; practicals with exact time alarm notifications.</p>
 
 <div class="tabs">
 <button class="tab active" data-t="all">All</button>
@@ -51,17 +55,17 @@ h1{font-size:1.4rem;margin-bottom:4px}
 </div>
 
 <form class="form" id="form">
-<input type="text" id="subject" placeholder="Subject name" required>
-<div style="display:flex;gap:8px">
-<select id="type" style="flex:1">
+<input type="text" id="subject" placeholder="Subject / Title" required>
+<div class="row">
+<select id="type">
 <option value="task">Task</option>
 <option value="exam">Exam</option>
 <option value="practical">Practical</option>
 </select>
-<input type="date" id="date" style="flex:1" required>
-<input type="time" id="time" style="flex:1" value="09:00" required>
+<input type="date" id="date" required>
+<input type="time" id="time" value="09:00" required>
 </div>
-<input type="text" id="note" placeholder="Notes (optional)" maxlength="120">
+<input type="text" id="note" placeholder="Notes or description (optional)" maxlength="120">
 <button class="btn" type="submit">Add Reminder</button>
 </form>
 
