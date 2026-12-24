@@ -94,6 +94,7 @@ const note=document.getElementById('note').value.trim();
 if(!subject||!date)return;
 items.push({id:Date.now(),subject,type,date,note,done:false});
 save();render();
+if(typeof AndroidApp!=='undefined') AndroidApp.scheduleNotification(subject, 'Due: '+date, new Date(date+'T09:00:00').getTime());
 form.reset();
 });
 
