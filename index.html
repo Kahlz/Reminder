@@ -12,6 +12,7 @@ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:v
 h1{font-size:1.5rem;font-weight:700;margin-bottom:4px}
 .sub{color:var(--mut);font-size:0.85rem;margin-bottom:14px;line-height:1.4}
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px;margin-bottom:14px}
+#sort{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #262636;background:var(--card);color:var(--mut);font-size:0.85rem;margin-bottom:14px;cursor:pointer}
 .tab{padding:8px 12px;border:none;border-radius:10px;background:var(--card);color:var(--mut);cursor:pointer;font-size:0.85rem;font-weight:600;text-align:center;transition:background 0.2s}
 .tab.active{background:var(--acc);color:#fff}
 .form{background:var(--card);border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
@@ -53,6 +54,13 @@ h1{font-size:1.5rem;font-weight:700;margin-bottom:4px}
 <button class="tab" data-t="exam">Exam</button>
 <button class="tab" data-t="practical">Practical</button>
 </div>
+<select id="sort" title="Sort">
+<option value="due">Sort: Soonest due</option>
+<option value="due-asc" selected>Sort: Due date (early first)</option>
+<option value="due-desc">Sort: Due date (late first)</option>
+<option value="alpha">Sort: A–Z</option>
+<option value="added">Sort: Newest added</option>
+</select>
 
 <form class="form" id="form">
 <input type="text" id="subject" placeholder="Subject / Title" required>
@@ -113,6 +121,8 @@ document.querySelectorAll('.tab').forEach(t=>{
 t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');filter=t.dataset.t;render();};
 });
 
+document.getElementById('sort').addEventListener('change',render);
+
 function statusOf(d){
 const n=diffDays(d);
 if(n<0)return{l:'Overdue',c:'b-danger'};
@@ -122,8 +132,20 @@ if(n<=7)return{l:n+' days left',c:'b-ok'};
 return{l:'in '+n+' days',c:'b-ok'};
 }
 
+function sortFn(mode){
+const due=i=>i.date+'T'+(i.time||'00:00');
+switch(mode){
+ case'due-asc':return(a,b)=>due(a).localeCompare(due(b));
+ case'due-desc':return(a,b)=>due(b).localeCompare(due(a));
+ case'alpha':return(a,b)=>a.subject.localeCompare(b.subject);
+ case'added':return(a,b)=>b.id-a.id;
+ default:return(a,b)=>due(a).localeCompare(due(b));
+}
+}
+
 function render(){
-const show=items.filter(i=>filter==='all'||i.type===filter);
+let show=items.filter(i=>filter==='all'||i.type===filter);
+show.sort(sortFn(document.getElementById('sort').value));
 if(!show.length){list.innerHTML='<div class="empty">No reminders yet. Add one above.</div>';return;}
 list.innerHTML=show.map(i=>{
 const s=statusOf(i.date);
